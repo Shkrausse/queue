@@ -8,11 +8,9 @@
 #define N_ITEMS   20000
 #define N_PEEKS   5000
 
-/* ---- Helper functions for ints ---- */
 static int compare_ints(void *a, void *b) { return *(int*)a - *(int*)b; }
 static void print_int(void *data) { printf("%d", *(int*)data); }
 
-/* ---- Helper functions for strings ---- */
 static int compare_strs(void *a, void *b) { return strcmp((char*)a, (char*)b); }
 static void print_str(void *data) { printf("%s", (char*)data); }
 
@@ -21,7 +19,7 @@ static double elapsed_ms(clock_t start, clock_t end) {
 }
 
 void run_int_queue(void) {
-    Queue *q = queue_create(compare_ints, print_int);
+    queue_t *q = queue_create(compare_ints, print_int);
     if (!q) {
         fprintf(stderr, "run_int_queue: queue_create failed (out of memory)\n");
         return;
@@ -32,7 +30,6 @@ void run_int_queue(void) {
 
     printf("\n--- Int Queue Benchmark (N=%d) ---\n", N_ITEMS);
 
-    /* Enqueue */
     t0 = clock();
     for (int i = 0; i < N_ITEMS; i++) {
         int *ptr = malloc(sizeof(int));
@@ -44,22 +41,18 @@ void run_int_queue(void) {
     printf("Enqueue %d items:   %8.2f ms  (%.0f ops/sec)\n",
            N_ITEMS, elapsed_ms(t0, t1), N_ITEMS / (elapsed_ms(t0, t1) / 1000.0 + 1e-9));
 
-    /* Peek */
     t0 = clock();
     for (int i = 0; i < N_PEEKS; i++) peek(q);
     t1 = clock();
     printf("Peek x%-11d: %8.2f ms\n", N_PEEKS, elapsed_ms(t0, t1));
 
-    /* Length */
     printf("Length after enqueue: %zu\n", get_length(q));
 
-    /* Sort */
     t0 = clock();
     sort_queue(q);
     t1 = clock();
     printf("Sort %d items:      %8.2f ms\n", N_ITEMS, elapsed_ms(t0, t1));
 
-    /* Verify sorted order via front-to-back walk (dequeue) */
     t0 = clock();
     int prev = -1, first = 1;
     int dequeued = 0;
@@ -80,7 +73,7 @@ void run_int_queue(void) {
 }
 
 void run_str_queue(void) {
-    Queue *q = queue_create(compare_strs, print_str);
+    queue_t *q = queue_create(compare_strs, print_str);
     if (!q) {
         fprintf(stderr, "run_str_queue: queue_create failed (out of memory)\n");
         return;
@@ -92,7 +85,6 @@ void run_str_queue(void) {
 
     printf("\n--- String Queue Benchmark (N=%d) ---\n", N_ITEMS);
 
-    /* Enqueue */
     t0 = clock();
     for (int i = 0; i < N_ITEMS; i++) {
         snprintf(buf, sizeof(buf), "s%07d", rand() % 1000000);
@@ -105,22 +97,18 @@ void run_str_queue(void) {
     printf("Enqueue %d items:   %8.2f ms  (%.0f ops/sec)\n",
            N_ITEMS, elapsed_ms(t0, t1), N_ITEMS / (elapsed_ms(t0, t1) / 1000.0 + 1e-9));
 
-    /* Peek */
     t0 = clock();
     for (int i = 0; i < N_PEEKS; i++) peek(q);
     t1 = clock();
     printf("Peek x%-11d: %8.2f ms\n", N_PEEKS, elapsed_ms(t0, t1));
 
-    /* Length */
     printf("Length after enqueue: %zu\n", get_length(q));
 
-    // Sort
     t0 = clock();
     sort_queue(q);
     t1 = clock();
     printf("Sort %d items:      %8.2f ms\n", N_ITEMS, elapsed_ms(t0, t1));
 
-    /* Verify sorted order via front-to-back walk (dequeue) */
     t0 = clock();
     char prev[16] = "";
     int first = 1, dequeued = 0;
